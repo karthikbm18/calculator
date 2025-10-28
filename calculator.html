@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scientific Calculator</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .calculator {
+      background: #111;
+      border-radius: 15px;
+      padding: 20px;
+      width: 360px;
+      box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .display {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border-radius: 10px;
+      padding: 15px;
+      text-align: right;
+      margin-bottom: 20px;
+      height: 70px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    #history {
+      font-size: 0.9rem;
+      opacity: 0.6;
+      color: #ccc;
+    }
+
+    #result {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: #fff;
+      overflow-x: auto;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      padding: 15px;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: #fff;
+    }
+
+    .number {
+      background: #222;
+    }
+
+    .number:hover {
+      background: #333;
+    }
+
+    .operator {
+      background: #444;
+    }
+
+    .operator:hover {
+      background: #555;
+    }
+
+    .function {
+      background: #0078ff;
+    }
+
+    .function:hover {
+      background: #3399ff;
+    }
+
+    .equal {
+      background: #00b894;
+      grid-column: span 2;
+    }
+
+    .equal:hover {
+      background: #00d2a5;
+    }
+
+    .clear {
+      background: #d63031;
+      grid-column: span 2;
+    }
+
+    .clear:hover {
+      background: #ff4d4d;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div class="display">
+      <div id="history"></div>
+      <div id="result">0</div>
+    </div>
+
+    <div class="buttons">
+      <button class="function">sin</button>
+      <button class="function">cos</button>
+      <button class="function">tan</button>
+      <button class="function">log</button>
+      <button class="function">√</button>
+
+      <button class="number">(</button>
+      <button class="number">)</button>
+      <button class="function">x²</button>
+      <button class="function">π</button>
+      <button class="operator">÷</button>
+
+      <button class="number">7</button>
+      <button class="number">8</button>
+      <button class="number">9</button>
+      <button class="operator">×</button>
+      <button class="operator">−</button>
+
+      <button class="number">4</button>
+      <button class="number">5</button>
+      <button class="number">6</button>
+      <button class="operator">+</button>
+      <button class="clear">C</button>
+
+      <button class="number">1</button>
+      <button class="number">2</button>
+      <button class="number">3</button>
+      <button class="number">0</button>
+      <button class="number">.</button>
+
+      <button class="equal">=</button>
+    </div>
+  </div>
+
+  <script>
+    const resultDisplay = document.getElementById("result");
+    const historyDisplay = document.getElementById("history");
+    const buttons = document.querySelectorAll("button");
+
+    let currentInput = "";
+    let history = "";
+
+    buttons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const value = btn.textContent;
+
+        if (btn.classList.contains("number")) {
+          currentInput += value;
+          resultDisplay.textContent = currentInput;
+        }
+
+        if (btn.classList.contains("operator")) {
+          if (currentInput === "" && history === "") return;
+          history += currentInput + " " + value + " ";
+          historyDisplay.textContent = history;
+          currentInput = "";
+          resultDisplay.textContent = "0";
+        }
+
+        if (btn.classList.contains("function")) {
+          if (value === "sin") currentInput = `Math.sin(${currentInput} * Math.PI / 180)`;
+          else if (value === "cos") currentInput = `Math.cos(${currentInput} * Math.PI / 180)`;
+          else if (value === "tan") currentInput = `Math.tan(${currentInput} * Math.PI / 180)`;
+          else if (value === "log") currentInput = `Math.log10(${currentInput})`;
+          else if (value === "√") currentInput = `Math.sqrt(${currentInput})`;
+          else if (value === "x²") currentInput = `(${currentInput})**2`;
+          else if (value === "π") currentInput += Math.PI;
+          resultDisplay.textContent = currentInput;
+        }
+
+        if (btn.classList.contains("equal")) {
+          try {
+            let expression = history + currentInput;
+            expression = expression.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-");
+            const result = eval(expression);
+            resultDisplay.textContent = result;
+            historyDisplay.textContent = "";
+            history = "";
+            currentInput = result.toString();
+          } catch {
+            resultDisplay.textContent = "Error";
+          }
+        }
+
+        if (btn.classList.contains("clear")) {
+          currentInput = "";
+          history = "";
+          resultDisplay.textContent = "0";
+          historyDisplay.textContent = "";
+        }
+      });
+    });
+  </script>
+</body>
+</html>
